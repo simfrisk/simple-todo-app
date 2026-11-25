@@ -97,6 +97,20 @@
             color: #333;
         }
 
+        .add-btn {
+            padding: 0;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
         .delete-btn {
             padding: 0;
             width: 28px;
@@ -128,7 +142,7 @@
         <h1>Todo List</h1>
         <div class="input-container">
             <input type="text" id="todoInput" placeholder="Add a new task...">
-            <button onclick="addTodo()">Add</button>
+            <button class="add-btn" onclick="addTodo()" aria-label="Add" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
         </div>
         <ul class="todo-list" id="todoList">
             <li class="empty-state">No todos yet. Add one above!</li>
