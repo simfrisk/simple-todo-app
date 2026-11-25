@@ -98,9 +98,18 @@
         }
 
         .delete-btn {
-            padding: 6px 12px;
+            padding: 0;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background: #ff4757;
-            font-size: 12px;
+        }
+
+        .delete-btn svg {
+            width: 14px;
+            height: 14px;
         }
 
         .delete-btn:hover {
@@ -144,7 +153,7 @@
                            ${todo.completed ? 'checked' : ''}
                            onchange="toggleTodo(${todo.id}, this.checked)">
                     <span class="todo-text">${escapeHtml(todo.task)}</span>
-                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                    <button class="delete-btn" onclick="deleteTodo(${todo.id})" aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
                 </li>
             `).join('');
         }
