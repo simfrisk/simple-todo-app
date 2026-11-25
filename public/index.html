@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simple Todo App</title>
     <style>
@@ -25,11 +26,10 @@
         .container {
             max-width: 480px;
             width: 100%;
-            background: #f6f2e9;
-            color: #2b2a27;
-            border-radius: 6px;
-            padding: 36px 28px;
-            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.5);
+            background: #1d1d1c;
+            border-radius: 16px;
+            padding: 32px 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
         }
 
         h1 {
@@ -50,14 +50,14 @@
             height: 52px;
             border: none;
             border-radius: 26px;
-            background: #ebe6da;
+            background: #2a2a28;
             font-size: 16px;
             color: inherit;
             outline: none;
         }
 
         input[type="text"]:focus {
-            box-shadow: 0 0 0 2px #2b2a27;
+            box-shadow: 0 0 0 2px #e6e1d9;
         }
 
         button {
@@ -73,12 +73,12 @@
             width: 52px;
             height: 52px;
             border-radius: 50%;
-            background: #2b2a27;
-            color: #f6f2e9;
+            background: #e6e1d9;
+            color: #1c1b1a;
         }
 
         .add-btn:hover {
-            background: #45433e;
+            background: #f5f1ea;
         }
 
         .add-btn svg {
@@ -100,19 +100,19 @@
         }
 
         .todo-item:hover {
-            background: #ede8dc;
+            background: #252524;
         }
 
         .todo-item.completed .todo-text {
             text-decoration: line-through;
-            color: #a39f94;
+            color: #7a7873;
         }
 
         .todo-checkbox {
             width: 20px;
             height: 20px;
             cursor: pointer;
-            accent-color: #2b2a27;
+            accent-color: #e6e1d9;
         }
 
         .todo-text {
@@ -125,12 +125,12 @@
             height: 40px;
             border-radius: 50%;
             background: transparent;
-            color: #8a867b;
+            color: #97948e;
         }
 
         .delete-btn:hover {
-            background: #e3ddce;
-            color: #b3261e;
+            background: #363633;
+            color: #f2b8b5;
         }
 
         .delete-btn svg {
@@ -140,7 +140,7 @@
 
         .empty-state {
             text-align: center;
-            color: #8a867b;
+            color: #97948e;
             padding: 40px 20px;
         }
     </style>
