@@ -44,6 +44,11 @@ app.put('/api/todos/:id', (req, res) => {
   res.json(updatedTodo);
 });
 
+app.delete('/api/todos/completed', (req, res) => {
+  const result = db.prepare('DELETE FROM todos WHERE completed = 1').run();
+  res.json({ deleted: result.changes });
+});
+
 app.delete('/api/todos/:id', (req, res) => {
   const { id } = req.params;
   db.prepare('DELETE FROM todos WHERE id = ?').run(id);
