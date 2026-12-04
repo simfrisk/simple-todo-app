@@ -4,7 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simple Todo App</title>
+    <script>
+        // Apply the saved theme before first paint so there is no flash.
+        (function () {
+            var theme = 'light';
+            try { theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <style>
+        :root {
+            --page-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --card-shadow: rgba(0, 0, 0, 0.2);
+            --text: #333333;
+            --text-muted: #555555;
+            --text-faint: #777777;
+            --text-done: #999999;
+            --border: #e0e0e0;
+            --input-bg: #ffffff;
+            --accent: #667eea;
+            --accent-hover: #5568d3;
+            --accent-disabled: #b5b9e6;
+            --accent-text: #ffffff;
+            --secondary-bg: #e8eafc;
+            --secondary-hover: #d6daf7;
+            --secondary-text: #4a55b8;
+            --danger: #ff4757;
+            --danger-hover: #ee5a6f;
+            --danger-text: #ffffff;
+            --preview-bg: #f5f6fa;
+            --link: #667eea;
+            color-scheme: light;
+        }
+
+        [data-theme="dark"] {
+            --page-bg: linear-gradient(135deg, #0f1220 0%, #1a1633 100%);
+            --card-bg: #1e2233;
+            --card-shadow: rgba(0, 0, 0, 0.6);
+            --text: #e8eaf2;
+            --text-muted: #c3c8dc;
+            --text-faint: #a0a6bf;
+            --text-done: #8a90a8;
+            --border: #3a4060;
+            --input-bg: #141726;
+            --accent: #7c8cf5;
+            --accent-hover: #929ffa;
+            --accent-disabled: #3d4472;
+            --accent-text: #10131f;
+            --secondary-bg: #2c3354;
+            --secondary-hover: #384070;
+            --secondary-text: #c9d0ff;
+            --danger: #ff6b7a;
+            --danger-hover: #ff8591;
+            --danger-text: #10131f;
+            --preview-bg: #12151f;
+            --link: #9fabff;
+            color-scheme: dark;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,7 +75,9 @@
 
         body {
             font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--page-bg);
+            color: var(--text);
+            transition: background-color 0.3s ease, color 0.3s ease;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -22,16 +86,17 @@
         }
 
         .container {
-            background: white;
+            background: var(--card-bg);
             border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 30px var(--card-shadow);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
             padding: 30px;
             max-width: 500px;
             width: 100%;
         }
 
         h1 {
-            color: #333;
+            color: var(--text);
             margin-bottom: 20px;
             text-align: center;
         }
@@ -45,24 +110,28 @@
         input[type="text"] {
             flex: 1;
             padding: 12px;
-            border: 2px solid #e0e0e0;
+            border: 2px solid var(--border);
             border-radius: 5px;
             font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text);
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
         }
 
         button {
             padding: 12px 24px;
-            background: #667eea;
-            color: white;
+            background: var(--accent);
+            color: var(--accent-text);
             border: none;
             border-radius: 5px;
             cursor: pointer;
             font-size: 14px;
             font-weight: bold;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         button:hover {
-            background: #5568d3;
+            background: var(--accent-hover);
         }
 
         .todo-list {
@@ -73,7 +142,7 @@
             display: flex;
             align-items: center;
             padding: 12px;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid var(--border);
             gap: 10px;
         }
 
@@ -83,7 +152,7 @@
 
         .todo-item.completed .todo-text {
             text-decoration: line-through;
-            color: #999;
+            color: var(--text-done);
         }
 
         .todo-checkbox {
@@ -94,22 +163,23 @@
 
         .todo-text {
             flex: 1;
-            color: #333;
+            color: var(--text);
         }
 
         .delete-btn {
             padding: 6px 12px;
-            background: #ff4757;
+            background: var(--danger);
+            color: var(--danger-text);
             font-size: 12px;
         }
 
         .delete-btn:hover {
-            background: #ee5a6f;
+            background: var(--danger-hover);
         }
 
         .empty-state {
             text-align: center;
-            color: #999;
+            color: var(--text-faint);
             padding: 40px 20px;
         }
 
@@ -126,16 +196,16 @@
         }
 
         .secondary-btn {
-            background: #e8eafc;
-            color: #4a55b8;
+            background: var(--secondary-bg);
+            color: var(--secondary-text);
         }
 
         .secondary-btn:hover {
-            background: #d6daf7;
+            background: var(--secondary-hover);
         }
 
         .settings h2 {
-            color: #333;
+            color: var(--text);
             font-size: 18px;
             margin: 20px 0 12px;
         }
@@ -146,7 +216,7 @@
         }
 
         .field-group legend {
-            color: #555;
+            color: var(--text-muted);
             font-size: 14px;
             margin-bottom: 8px;
         }
@@ -155,17 +225,24 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #333;
+            color: var(--text);
             margin-bottom: 8px;
         }
 
         .option input {
             width: 16px;
             height: 16px;
+            accent-color: var(--accent);
+        }
+
+        .theme-status {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
         }
 
         button:disabled {
-            background: #b5b9e6;
+            background: var(--accent-disabled);
             cursor: not-allowed;
         }
 
@@ -176,36 +253,37 @@
         .export-progress progress {
             width: 100%;
             height: 16px;
+            accent-color: var(--accent);
         }
 
         .status-text {
-            color: #333;
+            color: var(--text);
             margin-top: 8px;
         }
 
         .download-link {
             display: inline-block;
             margin-top: 12px;
-            color: #667eea;
+            color: var(--link);
             font-weight: bold;
         }
 
         .preview {
             margin-top: 12px;
             padding: 12px;
-            background: #f5f6fa;
-            border: 1px solid #e0e0e0;
+            background: var(--preview-bg);
+            border: 1px solid var(--border);
             border-radius: 5px;
             font-family: Menlo, Consolas, monospace;
             font-size: 12px;
-            color: #333;
+            color: var(--text);
             white-space: pre;
             overflow-x: auto;
         }
 
         .preview-label {
             margin-top: 12px;
-            color: #777;
+            color: var(--text-faint);
             font-size: 12px;
         }
 
@@ -231,6 +309,20 @@
         </div>
 
         <section class="settings" id="settingsView" hidden>
+            <h2>Appearance</h2>
+            <fieldset class="field-group">
+                <legend>Theme</legend>
+                <div class="option">
+                    <input type="radio" id="themeLight" name="theme" value="light" onchange="setTheme('light')">
+                    <label for="themeLight">Light</label>
+                </div>
+                <div class="option">
+                    <input type="radio" id="themeDark" name="theme" value="dark" onchange="setTheme('dark')">
+                    <label for="themeDark">Dark</label>
+                </div>
+            </fieldset>
+            <p class="theme-status" id="themeStatus" role="status"></p>
+
             <h2>Export your todos</h2>
             <fieldset class="field-group">
                 <legend>Format</legend>
@@ -332,6 +424,19 @@
         const PREVIEW_LINES = 5;
         let pollTimer = null;
 
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            try { localStorage.setItem('theme', theme); } catch (e) {}
+            syncThemeControls();
+        }
+
+        function syncThemeControls() {
+            const theme = document.documentElement.getAttribute('data-theme');
+            document.getElementById(theme === 'dark' ? 'themeDark' : 'themeLight').checked = true;
+            document.getElementById('themeStatus').textContent =
+                'Theme: ' + (theme === 'dark' ? 'Dark' : 'Light');
+        }
+
         function showSettings() {
             document.getElementById('todoView').hidden = true;
             document.getElementById('settingsView').hidden = false;
@@ -418,6 +523,7 @@
             }
         }
 
+        syncThemeControls();
         loadTodos();
     </script>
 </body>
