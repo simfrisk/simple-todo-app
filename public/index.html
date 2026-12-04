@@ -112,11 +112,115 @@
             color: #999;
             padding: 40px 20px;
         }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin-bottom: 0;
+            text-align: left;
+        }
+
+        .secondary-btn {
+            background: #e8eafc;
+            color: #4a55b8;
+        }
+
+        .secondary-btn:hover {
+            background: #d6daf7;
+        }
+
+        .settings h2 {
+            color: #333;
+            font-size: 18px;
+            margin: 20px 0 12px;
+        }
+
+        .field-group {
+            border: none;
+            margin-bottom: 12px;
+        }
+
+        .field-group legend {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .option input {
+            width: 16px;
+            height: 16px;
+        }
+
+        button:disabled {
+            background: #b5b9e6;
+            cursor: not-allowed;
+        }
+
+        .export-progress {
+            margin-top: 20px;
+        }
+
+        .export-progress progress {
+            width: 100%;
+            height: 16px;
+        }
+
+        .status-text {
+            color: #333;
+            margin-top: 8px;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .preview {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f5f6fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            font-family: Menlo, Consolas, monospace;
+            font-size: 12px;
+            color: #333;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .preview-label {
+            margin-top: 12px;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .back-row {
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Todo List</h1>
+        <div class="header">
+            <h1 id="pageTitle">Todo List</h1>
+            <button type="button" class="secondary-btn" onclick="showSettings()">Settings</button>
+        </div>
+        <div id="todoView">
         <div class="input-container">
             <input type="text" id="todoInput" placeholder="Add a new task...">
             <button onclick="addTodo()">Add</button>
@@ -124,6 +228,39 @@
         <ul class="todo-list" id="todoList">
             <li class="empty-state">No todos yet. Add one above!</li>
         </ul>
+        </div>
+
+        <section class="settings" id="settingsView" hidden>
+            <h2>Export your todos</h2>
+            <fieldset class="field-group">
+                <legend>Format</legend>
+                <div class="option">
+                    <input type="radio" id="formatCsv" name="exportFormat" value="csv">
+                    <label for="formatCsv">CSV</label>
+                </div>
+                <div class="option">
+                    <input type="radio" id="formatJson" name="exportFormat" value="json" checked>
+                    <label for="formatJson">JSON</label>
+                </div>
+            </fieldset>
+            <div class="option">
+                <input type="checkbox" id="includeCompleted">
+                <label for="includeCompleted">Include completed todos</label>
+            </div>
+            <button type="button" id="prepareBtn" onclick="prepareExport()">Prepare export</button>
+
+            <div class="export-progress" id="exportProgress" hidden>
+                <progress id="exportBar" aria-label="Export progress" max="100" value="0"></progress>
+            </div>
+            <p class="status-text" id="exportStatus" role="status"></p>
+            <a class="download-link" id="downloadLink" hidden>Download</a>
+            <p class="preview-label" id="previewLabel" hidden>Preview</p>
+            <pre class="preview" id="exportPreview" hidden></pre>
+
+            <div class="back-row">
+                <button type="button" class="secondary-btn" onclick="showTodos()">Back to todos</button>
+            </div>
+        </section>
     </div>
 
     <script>
@@ -190,6 +327,96 @@
         document.getElementById('todoInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') addTodo();
         });
+
+        const POLL_MS = 500;
+        const PREVIEW_LINES = 5;
+        let pollTimer = null;
+
+        function showSettings() {
+            document.getElementById('todoView').hidden = true;
+            document.getElementById('settingsView').hidden = false;
+            document.getElementById('pageTitle').textContent = 'Settings';
+        }
+
+        function showTodos() {
+            document.getElementById('settingsView').hidden = true;
+            document.getElementById('todoView').hidden = false;
+            document.getElementById('pageTitle').textContent = 'Todo List';
+            loadTodos();
+        }
+
+        function resetExportUi() {
+            clearTimeout(pollTimer);
+            document.getElementById('downloadLink').hidden = true;
+            document.getElementById('previewLabel').hidden = true;
+            document.getElementById('exportPreview').hidden = true;
+            document.getElementById('exportStatus').textContent = '';
+        }
+
+        async function prepareExport() {
+            const button = document.getElementById('prepareBtn');
+            const status = document.getElementById('exportStatus');
+            const format = document.querySelector('input[name="exportFormat"]:checked').value;
+            const includeCompleted = document.getElementById('includeCompleted').checked;
+
+            resetExportUi();
+            button.disabled = true;
+            document.getElementById('exportProgress').hidden = false;
+            document.getElementById('exportBar').value = 0;
+            status.textContent = 'Preparing export... 0%';
+
+            try {
+                const response = await fetch('/api/exports', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ format, includeCompleted })
+                });
+                if (!response.ok) throw new Error('Could not start the export');
+                const { id } = await response.json();
+                pollExport(id, format);
+            } catch (err) {
+                button.disabled = false;
+                document.getElementById('exportProgress').hidden = true;
+                status.textContent = 'Export failed: ' + err.message;
+            }
+        }
+
+        async function pollExport(id, format) {
+            const button = document.getElementById('prepareBtn');
+            const status = document.getElementById('exportStatus');
+            try {
+                const response = await fetch('/api/exports/' + id);
+                if (!response.ok) throw new Error('Could not read export status');
+                const job = await response.json();
+                document.getElementById('exportBar').value = job.progress;
+
+                if (job.status !== 'ready') {
+                    status.textContent = 'Preparing export... ' + job.progress + '%';
+                    pollTimer = setTimeout(() => pollExport(id, format), POLL_MS);
+                    return;
+                }
+
+                const url = '/api/exports/' + id + '/download';
+                const fileName = 'todos.' + format;
+                status.textContent = 'Export ready: ' + job.count + (job.count === 1 ? ' todo' : ' todos');
+                const link = document.getElementById('downloadLink');
+                link.href = url;
+                link.textContent = 'Download ' + fileName;
+                link.hidden = false;
+
+                const content = await (await fetch(url)).text();
+                document.getElementById('exportPreview').textContent =
+                    content.split('\n').slice(0, PREVIEW_LINES).join('\n');
+                document.getElementById('previewLabel').hidden = false;
+                document.getElementById('exportPreview').hidden = false;
+                document.getElementById('exportProgress').hidden = true;
+                button.disabled = false;
+            } catch (err) {
+                button.disabled = false;
+                document.getElementById('exportProgress').hidden = true;
+                status.textContent = 'Export failed: ' + err.message;
+            }
+        }
 
         loadTodos();
     </script>
