@@ -20,7 +20,7 @@ app.use(express.json());
 app.use(express.static('public'));
 
 app.get('/api/todos', (req, res) => {
-  const todos = db.prepare('SELECT * FROM todos ORDER BY created_at DESC').all();
+  const todos = db.prepare('SELECT * FROM todos ORDER BY created_at DESC, id DESC').all();
   res.json(todos);
 });
 
