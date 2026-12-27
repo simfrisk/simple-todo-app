@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -116,13 +116,13 @@
 </head>
 <body>
     <div class="container">
-        <h1>TODO LIST</h1>
+        <h1>ATT GÖRA-LISTA</h1>
         <div class="input-container">
-            <input type="text" id="todoInput" placeholder="Add a new task...">
-            <button onclick="addTodo()">Add</button>
+            <input type="text" id="todoInput" placeholder="Lägg till en ny uppgift...">
+            <button onclick="addTodo()">Lägg till</button>
         </div>
         <ul class="todo-list" id="todoList">
-            <li class="empty-state">No todos yet. Add one above!</li>
+            <li class="empty-state">Inga uppgifter ännu. Lägg till en ovan!</li>
         </ul>
     </div>
 
@@ -133,7 +133,7 @@
             const todoList = document.getElementById('todoList');
 
             if (todos.length === 0) {
-                todoList.innerHTML = '<li class="empty-state">No todos yet. Add one above!</li>';
+                todoList.innerHTML = '<li class="empty-state">Inga uppgifter ännu. Lägg till en ovan!</li>';
                 return;
             }
 
@@ -144,7 +144,7 @@
                            ${todo.completed ? 'checked' : ''}
                            onchange="toggleTodo(${todo.id}, this.checked)">
                     <span class="todo-text">${escapeHtml(todo.task)}</span>
-                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Delete</button>
+                    <button class="delete-btn" onclick="deleteTodo(${todo.id})">Ta bort</button>
                 </li>
             `).join('');
         }
